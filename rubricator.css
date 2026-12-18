@@ -1,0 +1,886 @@
+/*
+ * DigiUni rubricator styles.
+ *
+ * All selectors are scoped to .digiuni-rubricator so this file can be loaded
+ * on a Moodle page without leaking into the theme. It is intentionally not
+ * named styles.css: Moodle auto-loads every plugin's styles.css on all pages.
+ */
+.digiuni-rubricator {
+    --ink: #000;
+    --muted: #595959;
+    --bg: #fff;
+    --surface: #fff;
+    --line: #d5d5d5;
+    --accent: #000;
+    --blue: #2457c5;
+    --yellow: #fff2b8;
+    --ok: #176443;
+    --ok-bg: #edf7f1;
+    --bad: #a72219;
+    --bad-bg: #fff0ed;
+    --warn: #6c5200;
+    --warn-bg: #fff8e4;
+    color: #000;
+    font-family: inherit;
+    line-height: 1.5;
+}
+.digiuni-rubricator,
+.digiuni-rubricator * {
+    box-sizing: border-box;
+}
+.digiuni-rubricator button,
+.digiuni-rubricator input,
+.digiuni-rubricator textarea {
+    font: inherit;
+}
+.digiuni-rubricator button {
+    color: inherit;
+    cursor: pointer;
+}
+.digiuni-rubricator button:disabled {
+    cursor: default;
+    opacity: .45;
+}
+.digiuni-rubricator button,
+.digiuni-rubricator a,
+.digiuni-rubricator input,
+.digiuni-rubricator textarea {
+    -webkit-tap-highlight-color: transparent;
+}
+.digiuni-rubricator h1,
+.digiuni-rubricator h2,
+.digiuni-rubricator h3,
+.digiuni-rubricator p {
+    overflow-wrap: break-word;
+}
+.digiuni-rubricator button:focus-visible,
+.digiuni-rubricator a:focus-visible,
+.digiuni-rubricator input:focus-visible,
+.digiuni-rubricator textarea:focus-visible,
+.digiuni-rubricator [tabindex="0"]:focus-visible {
+    outline: 3px solid var(--blue);
+    outline-offset: 4px;
+}
+.digiuni-rubricator .sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+}
+.digiuni-rubricator [hidden] {
+    display: none !important;
+}
+
+.rubricator-lead {
+    max-width: 900px;
+    margin: 0 0 1rem;
+    font-size: 18px;
+    line-height: 1.5;
+    color: #595959;
+}
+
+.digiuni-rubricator .workspace {
+    display: grid;
+    grid-template-columns: 280px minmax(0, 1fr);
+    gap: 64px;
+    align-items: start;
+    padding-top: 1rem;
+    padding-bottom: 2rem;
+}
+.digiuni-rubricator .bar {
+    position: sticky;
+    top: 5rem;
+    min-width: 0;
+}
+.digiuni-rubricator .score-card {
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100dvh - 8rem);
+    padding: 0;
+    background: #fff;
+    border: 2px solid transparent;
+    border-image: linear-gradient(to bottom, #f4a0a6 0%, #b98bc7 45%, #3431f4 100%) 1;
+    overflow: hidden;
+}
+.digiuni-rubricator .score-scroll {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+    padding: 20px 16px 16px 20px;
+}
+.digiuni-rubricator .score-scroll:focus-visible {
+    outline-offset: -4px;
+}
+.digiuni-rubricator .score-actions {
+    flex: none;
+    padding: 16px 20px;
+    background: #fff;
+    border-top: 1px solid #d5d5d5;
+}
+.digiuni-rubricator .score-actions .ghost-btn {
+    margin: 0;
+    font-size: 13px;
+    padding: 10px 12px;
+    min-height: 46px;
+}
+.digiuni-rubricator .score .lbl {
+    display: block;
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 12px;
+}
+.digiuni-rubricator .score b {
+    font-size: 56px;
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: -2px;
+}
+.digiuni-rubricator .score .of {
+    font-size: 20px;
+    color: var(--muted);
+}
+.digiuni-rubricator .crit {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: 12px;
+    line-height: 1.5;
+    margin: 16px 0;
+    min-height: 24px;
+}
+.digiuni-rubricator .idle {
+    color: var(--muted);
+}
+.digiuni-rubricator .none {
+    color: var(--ok);
+}
+.digiuni-rubricator .ct {
+    color: var(--bad);
+}
+.digiuni-rubricator .pill {
+    background: var(--bad-bg);
+    border: 1px solid var(--bad);
+    color: var(--bad);
+    padding: 8px 12px;
+    min-height: 44px;
+    border-radius: 24px;
+}
+.digiuni-rubricator .meter-label {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 24px;
+    font-size: 13px;
+    font-weight: 600;
+}
+.digiuni-rubricator .meter-label span {
+    font-weight: 400;
+    color: var(--muted);
+}
+.digiuni-rubricator .track {
+    height: 14px;
+    margin: 12px 0 8px;
+    background: #fff;
+    border: 1px solid #83929c;
+    border-radius: 3px;
+    position: relative;
+}
+.digiuni-rubricator .fill {
+    height: 100%;
+    width: 0;
+    background: #000;
+    border-radius: 2px;
+    max-width: 100%;
+    transition: width .15s;
+}
+.digiuni-rubricator .mark {
+    position: absolute;
+    top: -5px;
+    width: 3px;
+    height: 22px;
+    background: #000;
+    transform: translateX(-50%);
+}
+.digiuni-rubricator .meter-scale {
+    display: flex;
+    justify-content: space-between;
+    color: var(--muted);
+    font-size: 12px;
+}
+.digiuni-rubricator .threshold-copy {
+    font-size: 12px;
+    line-height: 1.5;
+    margin: 10px 0 0;
+    color: #333;
+}
+.digiuni-rubricator .threshold-copy b {
+    font-weight: 600;
+}
+.digiuni-rubricator .completion {
+    border-top: 1px solid #acb8c0;
+    margin-top: 22px;
+    padding-top: 20px;
+}
+.digiuni-rubricator .completion .meter-label {
+    margin: 0;
+}
+.digiuni-rubricator .completion .track {
+    height: 8px;
+    border: 0;
+}
+.digiuni-rubricator .completion .fill {
+    background: var(--blue);
+}
+.digiuni-rubricator .strip-label {
+    font-size: 14px;
+    font-weight: 600;
+    margin: 22px 0 14px;
+}
+.digiuni-rubricator .strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    padding: 3px;
+}
+.digiuni-rubricator .sq {
+    height: 44px;
+    border: 1px solid #b5b5b5;
+    border-radius: 6px;
+    background: #fff;
+    font-size: 14px;
+    padding: 0;
+}
+.digiuni-rubricator .sq:hover:not(:disabled) {
+    border-color: #000;
+    background: #f5f5f5;
+}
+.digiuni-rubricator .sq.cur {
+    outline: 2px solid #000;
+    outline-offset: 2px;
+    font-weight: 700;
+}
+.digiuni-rubricator .sq.ok {
+    color: var(--ok);
+    border-color: var(--ok);
+    background: var(--ok-bg);
+}
+.digiuni-rubricator .sq.bad {
+    color: var(--bad);
+    border-color: var(--bad);
+    background: var(--bad-bg);
+}
+.digiuni-rubricator .sq.skip {
+    border-style: dashed;
+}
+.digiuni-rubricator .ghost-btn,
+.digiuni-rubricator .btn {
+    min-height: 44px;
+    padding: 10px 22px;
+    border: 2px solid #000;
+    border-radius: 32px;
+    background: #fff;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.5;
+}
+.digiuni-rubricator .ghost-btn {
+    width: 100%;
+    margin-top: 24px;
+}
+.digiuni-rubricator .ghost-btn:hover:not(:disabled),
+.digiuni-rubricator .btn:hover:not(:disabled) {
+    background: #f0f0f0;
+}
+.digiuni-rubricator .btn.primary {
+    background: #000;
+    color: #fff;
+}
+.digiuni-rubricator .btn.primary:hover:not(:disabled) {
+    background: #303030;
+}
+.digiuni-rubricator .btn.link {
+    border-color: transparent;
+    background: none;
+    padding: 10px 4px;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    text-align: left;
+}
+.digiuni-rubricator .btn.link:hover {
+    background: none;
+    text-decoration-thickness: 2px;
+}
+.digiuni-rubricator .btn.sm {
+    font-size: 13px;
+}
+.digiuni-rubricator .btn.danger {
+    color: #fff;
+    background: var(--bad);
+    border-color: var(--bad);
+}
+.digiuni-rubricator .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    margin: 12px 0 0;
+    font-size: 11px;
+    color: var(--muted);
+}
+.digiuni-rubricator .legend span {
+    display: inline-flex;
+    gap: 5px;
+    align-items: center;
+}
+.digiuni-rubricator .legend i {
+    width: 10px;
+    height: 10px;
+    border: 1px solid #767676;
+    border-radius: 2px;
+    background: #fff;
+}
+.digiuni-rubricator .legend .good i {
+    background: var(--ok-bg);
+    border-color: var(--ok);
+}
+.digiuni-rubricator .legend .low i {
+    background: var(--bad-bg);
+    border-color: var(--bad);
+}
+.digiuni-rubricator .legend .skipped i {
+    border-style: dashed;
+}
+.digiuni-rubricator .privacy-note {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.6;
+    margin: 16px 0 0;
+}
+
+.digiuni-rubricator .thread {
+    min-width: 0;
+}
+.digiuni-rubricator .turn {
+    margin-bottom: 40px;
+    scroll-margin-top: 5rem;
+}
+.digiuni-rubricator .bubble,
+.digiuni-rubricator .sum-card {
+    background: #fff;
+    padding: 0;
+    border: 0;
+}
+.digiuni-rubricator .bubble p {
+    margin: 0 0 16px;
+    line-height: 1.65;
+}
+.digiuni-rubricator .bubble p:last-child {
+    margin-bottom: 0;
+}
+.digiuni-rubricator .intro-title,
+.digiuni-rubricator .ctitle,
+.digiuni-rubricator .sum-card h2 {
+    font-size: 32px;
+    line-height: 1.25;
+    font-weight: 500;
+    letter-spacing: -.6px;
+    margin: 0 0 24px;
+    border: 0;
+    padding: 0;
+}
+.digiuni-rubricator .ask {
+    font-weight: 600;
+    margin-top: 28px !important;
+}
+.digiuni-rubricator .num {
+    color: var(--muted);
+}
+.digiuni-rubricator .csub {
+    font-size: 14px;
+    color: var(--muted);
+}
+.digiuni-rubricator .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 20px 0;
+}
+.digiuni-rubricator .chip {
+    border: 1px solid #b5b5b5;
+    border-radius: 24px;
+    padding: 6px 12px;
+    font-size: 13px;
+    background: #fff;
+}
+.digiuni-rubricator .chip.note {
+    background: var(--warn-bg);
+    border-color: #dac99b;
+    color: #000;
+}
+.digiuni-rubricator .opts {
+    border: 0;
+    border-top: 2px solid #000;
+    display: grid;
+    gap: 0;
+    padding: 0;
+    margin: 24px 0;
+    min-width: 0;
+}
+.digiuni-rubricator .opt {
+    position: relative;
+    display: grid;
+    grid-template-columns: 56px minmax(0, 1fr);
+    gap: 24px;
+    padding: 24px 56px 24px 16px;
+    border-bottom: 1px solid #000;
+    cursor: pointer;
+    background: #fff;
+    transition: background .15s;
+}
+.digiuni-rubricator .opt input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+}
+.digiuni-rubricator .opt:has(input:focus-visible) {
+    outline: 3px solid var(--blue);
+    outline-offset: 3px;
+    z-index: 1;
+}
+.digiuni-rubricator .opt:hover {
+    background: #f7f7f7;
+}
+.digiuni-rubricator .opt.sel {
+    background: #f2f2f2;
+    box-shadow: inset 3px 0 #000;
+}
+.digiuni-rubricator .pts {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    line-height: 1.3;
+}
+.digiuni-rubricator .pn {
+    font-size: 40px;
+    font-weight: 400;
+    line-height: 1.1;
+}
+.digiuni-rubricator .pu {
+    font-size: 13px;
+    color: var(--muted);
+}
+.digiuni-rubricator .pw {
+    font-size: 12px;
+    color: var(--muted);
+    border-top: 1px solid #ccc;
+    padding-top: 10px;
+    margin-top: 10px;
+}
+.digiuni-rubricator .otext p {
+    font-size: 16px;
+    line-height: 1.65;
+    margin: 0 0 12px;
+}
+.digiuni-rubricator .otext p:last-child {
+    margin: 0;
+}
+.digiuni-rubricator .dot {
+    position: absolute;
+    right: 20px;
+    top: 28px;
+    width: 22px;
+    height: 22px;
+    border: 2px solid #767676;
+    border-radius: 50%;
+    background: #fff;
+}
+.digiuni-rubricator .opt.sel .dot {
+    border: 7px solid #000;
+}
+.digiuni-rubricator .scalenote {
+    color: var(--muted);
+    font-size: 13px;
+    margin: 0 0 16px;
+}
+.digiuni-rubricator .fb {
+    border-left: 3px solid #000;
+    padding: 20px 24px;
+    margin: 24px 0;
+    font-size: 14px;
+    line-height: 1.65;
+}
+.digiuni-rubricator .fb:empty {
+    display: none;
+}
+.digiuni-rubricator .fb p {
+    margin: 0 0 8px;
+}
+.digiuni-rubricator .fb p:last-child {
+    margin: 0;
+}
+.digiuni-rubricator .fb.ok {
+    border-color: var(--ok);
+    background: var(--ok-bg);
+}
+.digiuni-rubricator .fb.bad {
+    border-color: var(--bad);
+    background: var(--bad-bg);
+}
+.digiuni-rubricator .fb strong {
+    font-weight: 600;
+}
+.digiuni-rubricator .notelbl {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    margin: 24px 0 10px;
+}
+.digiuni-rubricator .note,
+.digiuni-rubricator .report {
+    width: 100%;
+    padding: 16px;
+    border: 1px solid #767676;
+    border-radius: 0;
+    min-height: 112px;
+    background: #fff;
+    color: #000;
+    resize: vertical;
+    font-size: 16px;
+    line-height: 1.6;
+}
+.digiuni-rubricator .note::placeholder {
+    color: var(--muted);
+}
+.digiuni-rubricator .report {
+    min-height: 240px;
+}
+.digiuni-rubricator .actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 24px;
+}
+.digiuni-rubricator .sp {
+    flex: 1;
+}
+.digiuni-rubricator .qline {
+    font-size: 15px;
+    font-weight: 600;
+    margin: 0 0 12px;
+    line-height: 1.5;
+}
+.digiuni-rubricator .ans {
+    border: 0;
+    border-top: 1px solid #000;
+    border-bottom: 1px solid var(--line);
+    padding: 20px 0;
+    background: #fff;
+}
+.digiuni-rubricator .ans.bad {
+    border-top-color: var(--bad);
+}
+.digiuni-rubricator .ans.empty {
+    border-top-style: dashed;
+    color: var(--muted);
+}
+.digiuni-rubricator .ahead {
+    display: flex;
+    gap: 12px;
+    align-items: baseline;
+    flex-wrap: wrap;
+    font-size: 16px;
+}
+.digiuni-rubricator .aw,
+.digiuni-rubricator .flag {
+    font-size: 13px;
+}
+.digiuni-rubricator .aw {
+    color: var(--muted);
+}
+.digiuni-rubricator .flag {
+    color: var(--bad);
+}
+.digiuni-rubricator .aex {
+    font-size: 14px;
+    color: var(--muted);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    margin: 10px 0;
+}
+.digiuni-rubricator .anote {
+    font-size: 14px;
+    margin: 10px 0;
+}
+.digiuni-rubricator .big {
+    font-size: 64px;
+    line-height: 1.2;
+    font-weight: 400;
+    letter-spacing: -1px;
+}
+.digiuni-rubricator .big small {
+    font-size: 18px;
+    color: var(--muted);
+    letter-spacing: 0;
+}
+.digiuni-rubricator .verdict {
+    border-left: 3px solid #000;
+    padding: 24px;
+    margin: 28px 0;
+}
+.digiuni-rubricator .verdict h3 {
+    font-size: 20px;
+    font-weight: 600;
+    margin: 0 0 12px;
+}
+.digiuni-rubricator .verdict ul {
+    font-size: 15px;
+    line-height: 1.6;
+    padding-left: 20px;
+    margin: 0;
+}
+.digiuni-rubricator .verdict.ok {
+    background: var(--ok-bg);
+    border-color: var(--ok);
+}
+.digiuni-rubricator .verdict.bad {
+    background: var(--bad-bg);
+    border-color: var(--bad);
+}
+.digiuni-rubricator .verdict.warn {
+    background: var(--warn-bg);
+    border-color: #8b6c16;
+}
+.digiuni-rubricator .fine {
+    font-size: 13px;
+    line-height: 1.65;
+    color: var(--muted);
+    margin-top: 28px;
+}
+.digiuni-rubricator .tablewrap {
+    overflow-x: auto;
+}
+.digiuni-rubricator table {
+    border-collapse: collapse;
+    width: 100%;
+    min-width: 600px;
+    font-size: 14px;
+}
+.digiuni-rubricator th,
+.digiuni-rubricator td {
+    text-align: left;
+    vertical-align: top;
+    padding: 16px 10px;
+    border-bottom: 1px solid var(--line);
+}
+.digiuni-rubricator th {
+    font-weight: 600;
+    border-top: 2px solid #000;
+    border-bottom: 1px solid #000;
+}
+.digiuni-rubricator .crit-row {
+    background: var(--bad-bg);
+}
+.digiuni-rubricator .tn {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 8px;
+}
+
+.digiuni-rubricator .reset-dialog {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    width: min(480px, calc(100% - 32px));
+    max-height: calc(100dvh - 32px);
+    overflow: auto;
+    padding: 32px;
+    border: 1px solid #000;
+    background: #fff;
+    color: #000;
+    box-shadow: 0 16px 64px #0003;
+}
+.digiuni-rubricator .reset-dialog::backdrop {
+    background: #0008;
+}
+.digiuni-rubricator .reset-dialog h2 {
+    font-size: 26px;
+    font-weight: 500;
+    line-height: 1.3;
+    letter-spacing: -.5px;
+    margin: 0 32px 16px 0;
+}
+.digiuni-rubricator .reset-dialog p {
+    font-size: 15px;
+    line-height: 1.65;
+    margin: 0;
+}
+.digiuni-rubricator .dialog-close {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    background: none;
+    font-size: 30px;
+    line-height: 1;
+}
+.digiuni-rubricator .dialog-close:hover {
+    background: #f0f0f0;
+}
+.digiuni-rubricator .reset-dialog .actions {
+    justify-content: flex-end;
+    margin-top: 28px;
+}
+body:has(.digiuni-rubricator .reset-dialog[open]) {
+    overflow: hidden;
+}
+
+@media (max-width: 1100px) {
+    .digiuni-rubricator .workspace {
+        grid-template-columns: 240px minmax(0, 1fr);
+        gap: 40px;
+    }
+}
+@media (max-width: 800px) {
+    .digiuni-rubricator .workspace {
+        display: flex;
+        flex-direction: column-reverse;
+        gap: 40px;
+        padding-top: 1rem;
+        padding-bottom: 1.5rem;
+    }
+    .digiuni-rubricator .thread,
+    .digiuni-rubricator .bar {
+        width: 100%;
+    }
+    .digiuni-rubricator .bar {
+        position: static;
+    }
+    .digiuni-rubricator .score-card {
+        max-height: min(620px, calc(100dvh - 8rem));
+    }
+    .digiuni-rubricator .score-scroll {
+        padding: 20px;
+    }
+    .digiuni-rubricator .score-actions {
+        padding: 16px 20px;
+    }
+    .digiuni-rubricator .score-row {
+        display: block;
+    }
+    .digiuni-rubricator .score b {
+        font-size: 48px;
+    }
+    .digiuni-rubricator .crit {
+        max-width: none;
+        margin: 12px 0;
+    }
+    .digiuni-rubricator .strip {
+        grid-template-columns: repeat(6, 1fr);
+    }
+    .digiuni-rubricator .intro-title,
+    .digiuni-rubricator .ctitle,
+    .digiuni-rubricator .sum-card h2 {
+        font-size: 28px;
+        line-height: 1.3;
+    }
+    .digiuni-rubricator .opt {
+        gap: 16px;
+        grid-template-columns: 44px minmax(0, 1fr);
+        padding: 24px 44px 24px 8px;
+    }
+    .digiuni-rubricator .dot {
+        right: 12px;
+    }
+    .digiuni-rubricator .otext p {
+        font-size: 15px;
+    }
+    .digiuni-rubricator .pn {
+        font-size: 36px;
+    }
+}
+@media (max-width: 480px) {
+    .digiuni-rubricator .intro-title,
+    .digiuni-rubricator .ctitle,
+    .digiuni-rubricator .sum-card h2 {
+        font-size: 26px;
+    }
+    .digiuni-rubricator .strip {
+        grid-template-columns: repeat(4, 1fr);
+    }
+    .digiuni-rubricator .score-row {
+        display: block;
+    }
+    .digiuni-rubricator .crit {
+        max-width: none;
+        margin: 16px 0;
+    }
+    .digiuni-rubricator .actions .sp {
+        display: none;
+    }
+    .digiuni-rubricator .actions {
+        gap: 8px;
+    }
+    .digiuni-rubricator .btn {
+        padding: 10px 16px;
+        font-size: 13px;
+    }
+    .digiuni-rubricator .verdict {
+        padding: 20px;
+    }
+    .digiuni-rubricator .big {
+        font-size: 52px;
+    }
+    .digiuni-rubricator .score-card {
+        max-height: none;
+    }
+    .digiuni-rubricator .reset-dialog {
+        padding: 28px 24px;
+    }
+    .digiuni-rubricator .reset-dialog .actions {
+        flex-direction: column-reverse;
+        align-items: stretch;
+    }
+    .digiuni-rubricator .reset-dialog h2 {
+        font-size: 24px;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .digiuni-rubricator * {
+        transition: none !important;
+    }
+}
+@media print {
+    .digiuni-rubricator .bar,
+    .digiuni-rubricator .actions {
+        display: none;
+    }
+    .digiuni-rubricator .workspace {
+        display: block;
+        padding: 0;
+    }
+    .digiuni-rubricator .turn,
+    .digiuni-rubricator .opts {
+        break-inside: avoid;
+    }
+    .digiuni-rubricator .tablewrap {
+        overflow: visible;
+    }
+    .digiuni-rubricator table {
+        min-width: 0;
+        font-size: 10px;
+    }
+    .digiuni-rubricator .aex {
+        -webkit-line-clamp: unset;
+    }
+    .digiuni-rubricator .reset-dialog {
+        display: none !important;
+    }
+}

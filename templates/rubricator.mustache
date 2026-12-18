@@ -1,0 +1,81 @@
+{{!
+    Body-only template for local_digiuni_rubricator.
+
+    Context:
+    * bootjson - raw JSON boot data (criteria, sesskey, ajax URL, type, pass)
+    * coursename - course full name
+    * initialscore, initialmax, initialcount, initialevaluated, initialpass
+}}
+<p class="rubricator-lead">Оцінка курсу «{{coursename}}» за рубрикатором DigiUni. Перевірте готовність до
+    публікації та визначте, що варто доопрацювати.</p>
+<div class="digiuni-rubricator">
+    <div class="workspace">
+        <aside class="bar" id="bar" aria-label="Прогрес самоперевірки">
+            <div class="score-card">
+                <div class="score-scroll" tabindex="0" role="region"
+                     aria-label="Показники та критерії самоперевірки">
+                    <div class="score-row">
+                        <div class="score" aria-live="polite">
+                            <span class="lbl">Ваш результат</span>
+                            <b id="sum">{{initialscore}}</b>
+                            <span class="of"> / <span id="max">{{initialmax}}</span></span>
+                        </div>
+                        <div class="crit" id="crit" aria-live="polite">
+                            <span class="idle">Оберіть дескриптор для першого критерію</span>
+                        </div>
+                    </div>
+                    <div class="meter-label">Набрані бали<span id="scorePercent">0%</span></div>
+                    <div class="track" id="scoreMeter" role="progressbar" aria-label="Набрані бали"
+                         aria-valuemin="0" aria-valuemax="{{initialmax}}" aria-valuenow="{{initialscore}}">
+                        <div class="fill" id="fill"></div>
+                        <div class="mark" id="mark" aria-hidden="true"></div>
+                    </div>
+                    <div class="meter-scale"><span>0</span><span id="scaleMax">{{initialmax}} балів</span></div>
+                    <p class="threshold-copy">
+                        <b id="passlbl">Поріг: {{initialpass}} балів</b><br>
+                        <span id="scoreHint">Чорна риска на шкалі позначає поріг публікації.</span>
+                    </p>
+                    <div class="completion">
+                        <div class="meter-label">
+                            <b id="prog">Оцінено {{initialevaluated}} з {{initialcount}}</b>
+                            <span id="completionPercent">0%</span>
+                        </div>
+                        <div class="track" id="completionMeter" role="progressbar"
+                             aria-label="Оцінені критерії" aria-valuemin="0" aria-valuemax="{{initialcount}}"
+                             aria-valuenow="{{initialevaluated}}">
+                            <div class="fill" id="completionFill"></div>
+                        </div>
+                    </div>
+                    <p class="strip-label">Критерії рубрикатора</p>
+                    <nav class="strip" id="strip" aria-label="Перехід до критерію"></nav>
+                    <div class="legend" aria-label="Позначення критеріїв">
+                        <span class="good"><i aria-hidden="true"></i>Оцінено</span>
+                        <span class="low"><i aria-hidden="true"></i>Нижче порогу</span>
+                        <span class="skipped"><i aria-hidden="true"></i>Пропущено</span>
+                    </div>
+                    <p class="privacy-note" id="storageNote">Відповіді зберігаються на сервері. До перевірки
+                        можна повернутися пізніше.</p>
+                </div>
+                <div class="score-actions">
+                    <button class="ghost-btn" type="button" id="btnSummary" disabled>
+                        Переглянути підсумок
+                    </button>
+                </div>
+            </div>
+        </aside>
+        <main class="thread" id="thread" tabindex="-1"></main>
+    </div>
+    <dialog class="reset-dialog" id="resetDialog" aria-labelledby="resetTitle"
+            aria-describedby="resetDescription">
+        <button type="button" class="dialog-close" id="resetClose" aria-label="Закрити">×</button>
+        <h2 id="resetTitle">Пройти перевірку заново?</h2>
+        <p id="resetDescription">Усі оцінки та нотатки буде видалено. Ви повернетеся до початку перевірки.
+            Цю дію неможливо скасувати.</p>
+        <div class="actions">
+            <button type="button" class="btn" id="resetCancel" autofocus>Залишити відповіді</button>
+            <button type="button" class="btn danger" id="resetConfirm">Очистити й почати заново</button>
+        </div>
+    </dialog>
+</div>
+<script id="rubricator-boot" type="application/json">{{{bootjson}}}</script>
+<noscript><p class="rubricator-lead">Для самоперевірки увімкніть JavaScript у браузері.</p></noscript>
