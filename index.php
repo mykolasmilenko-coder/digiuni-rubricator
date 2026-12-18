@@ -65,7 +65,7 @@ $boot = [
     'ajaxurl' => (new moodle_url('/local/digiuni_rubricator/ajax.php'))->out(false),
     'criteria' => $merged['criterias'],
     'type' => $typeid,
-    'typename' => $typeid === \local_digiuni_rubricator\course_type::MICRO ? 'Мікрокурс' : 'Академічний курс',
+    'typename' => \local_digiuni_rubricator\course_type::get_type_name($typeid),
     'pass' => $initialpass,
     'version' => $definition['version'],
     'initialscore' => $initialscore,

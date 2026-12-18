@@ -28,8 +28,10 @@ The snapshot is rebuilt server-side on every save: the client sends only
 
 `data/criteries_<course_type_id>.json`
 
-- `1` — academic course (16 criteria, max 75, pass 45);
-- `2` — micro course (14 criteria, max 69, pass 41; criteria 12 and 14 excluded).
+- `1` — Academic (16 criteria, max 75, pass 45);
+- `2` — Module / MOOC (14 criteria, max 69, pass 41; criteria 12 and 14 excluded);
+- `3` — Micro (currently the same 14-criteria set as Module / MOOC; replace
+  `criteries_3.json` when a dedicated Micro rubric is defined).
 
 Schema:
 
@@ -57,6 +59,14 @@ critical floor. `variants` keys may be sparse.
 
 ## Course type
 
-`classes/course_type.php` is a stub returning `1`. When the course custom field is defined,
-replace its body with a lookup through `\core_course\customfield\course_handler`; expected
-values are `1 = academic`, `2 = micro`.
+`classes/course_type.php` reads the course custom field `coursetype` (provided by
+`local_digiuni_coursemeta` through the core customfield API):
+
+- select option order: `1 = Академічний`, `2 = Модуль (MOOC)`, `3 = Micro`;
+- the option index is used directly as the course type id and as the suffix of
+  `data/criteries_<course_type_id>.json`;
+- if the field or value is missing, or `local_digiuni_coursemeta` is not installed yet,
+  the type falls back to `1` (Academic); unknown values also map to `1`.
+
+The labels used on the page come from `course_type::get_type_name()`:
+`Академічний курс`, `Модуль (MOOC)`, `Мікрокурс`.
