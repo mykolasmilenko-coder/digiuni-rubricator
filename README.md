@@ -45,7 +45,7 @@ not be locked: locked custom fields are editable only by users with
 Experts are selected from users with the `teacher` role (Moodle's «Non-editing teacher»), up to two per
 course. Users with only `editingteacher` are not eligible. On assignment they are automatically enrolled
 in the course as `teacher` (manual enrolment). Replacing or removing an expert
-deletes their current expert snapshot. Removing the author as an expert is forbidden.
+deletes their current expert snapshot. The course author cannot be assigned as an expert.
 
 Finalization happens only when exactly two experts are assigned and both complete all current criteria.
 The average of their scores is compared with `pass` from the course type JSON: if average ≥ `pass`, the
@@ -59,7 +59,8 @@ counted in ratings or finalization.
 
 - `local/digiuni_rubricator:managecourses` — manager archetype, system context; site admins always.
   Required for `manage.php`, `card.php`, `assign.php` manager actions, metadata approval/rejection and
-  the course-page manager notice.
+  the course-page manager notice. Enrolment/role-mutating helpers also enforce this capability and
+  allow only `teacher`/`editingteacher` role changes.
 - Rubricator: only an assigned expert (`mode=expert`) or the recorded author (`mode=self`). Other users
   and guests are rejected. After finalization expert snapshots are read-only.
 - `manage.php` lists all courses except `SITEID`; a course without a workflow record shows status “—” and
