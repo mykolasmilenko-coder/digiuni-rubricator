@@ -200,6 +200,11 @@
                 if (!data || !data.ok) {
                     throw new Error(data && data.error ? data.error : 'save failed');
                 }
+                if (data.finalized) {
+                    setStatus('Оцінку завершено. Завантаження…');
+                    setTimeout(() => window.location.reload(), 800);
+                    return;
+                }
                 setStatus('Збережено на сервері.');
             })
             .catch(() => setStatus('Не вдалося зберегти. Перевірте з’єднання.'))

@@ -1,0 +1,99 @@
+<?php
+// This file is part of Moodle - http://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+
+/**
+ * Upgrade steps for local_digiuni_rubricator.
+ *
+ * @package    local_digiuni_rubricator
+ * @copyright  2026 DigiUni
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+
+defined('MOODLE_INTERNAL') || die();
+
+/**
+ * Upgrade the plugin.
+ *
+ * @param int $oldversion
+ * @return bool
+ */
+function xmldb_local_digiuni_rubricator_upgrade($oldversion) {
+    global $DB;
+
+    $dbman = $DB->get_manager();
+
+    if ($oldversion < 2026122200) {
+        // Add evaluation mode to existing snapshots; old rows become non-counted self-assessments.
+        $table = new xmldb_table('local_digiuni_rubricator');
+        $field = new xmldb_field('mode', XMLDB_TYPE_CHAR, '16', null, XMLDB_NOTNULL, null, 'self');
+        if (!$dbman->field_exists($table, $field)) {
+            $dbman->add_field($table, $field);
+        }
+
+        $oldindex = new xmldb_index('userid_courseid', XMLDB_INDEX_UNIQUE, ['userid', 'courseid']);
+        if ($dbman->index_exists($table, $oldindex)) {
+            $dbman->drop_index($table, $oldindex);
+        }
+
+        $newindex = new xmldb_index('userid_courseid_mode', XMLDB_INDEX_UNIQUE, ['userid', 'courseid', 'mode']);
+        if (!$dbman->index_exists($table, $newindex)) {
+            $dbman->add_index($table, $newindex);
+        }
+
+        // Course workflow table.
+        $workflow = new xmldb_table('local_digiuni_rubr_course');
+        if (!$dbman->table_exists($workflow)) {
+            $workflow->add_field('id', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, XMLDB_SEQUENCE, null);
+            $workflow->add_field('courseid', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, null);
+            $workflow->add_field('authorid', XMLDB_TYPE_INTEGER, '10', null, null, null, null);
+            $workflow->add_field('status', XMLDB_TYPE_CHAR, '30', null, XMLDB_NOTNULL, null, 'pending_metadata');
+            $workflow->add_field('rejectedstage', XMLDB_TYPE_CHAR, '20', null, null, null, null);
+            $workflow->add_field('rejectionreason', XMLDB_TYPE_TEXT, null, null, null, null, null);
+            $workflow->add_field('reviewedby', XMLDB_TYPE_INTEGER, '10', null, null, null, null);
+            $workflow->add_field('timereviewed', XMLDB_TYPE_INTEGER, '10', null, null, null, null);
+            $workflow->add_field('outcome', XMLDB_TYPE_CHAR, '16', null, null, null, null);
+            $workflow->add_field('timefinalized', XMLDB_TYPE_INTEGER, '10', null, null, null, null);
+            $workflow->add_field('timecreated', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, null);
+            $workflow->add_field('timemodified', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, null);
+            $workflow->add_key('primary', XMLDB_KEY_PRIMARY, ['id']);
+            $workflow->add_key('courseid_fk', XMLDB_KEY_FOREIGN, ['courseid'], 'course', ['id']);
+            $workflow->add_key('authorid_fk', XMLDB_KEY_FOREIGN, ['authorid'], 'user', ['id']);
+            $workflow->add_key('reviewedby_fk', XMLDB_KEY_FOREIGN, ['reviewedby'], 'user', ['id']);
+            $workflow->add_index('courseid_uix', XMLDB_INDEX_UNIQUE, ['courseid']);
+            $workflow->add_index('status_ix', XMLDB_INDEX_NOTUNIQUE, ['status']);
+            $dbman->create_table($workflow);
+        }
+
+        // Expert assignments table.
+        $experts = new xmldb_table('local_digiuni_rubr_expert');
+        if (!$dbman->table_exists($experts)) {
+            $experts->add_field('id', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, XMLDB_SEQUENCE, null);
+            $experts->add_field('courseid', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, null);
+            $experts->add_field('userid', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, null);
+            $experts->add_field('timecreated', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, null);
+            $experts->add_field('timemodified', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, null);
+            $experts->add_key('primary', XMLDB_KEY_PRIMARY, ['id']);
+            $experts->add_key('courseid_fk', XMLDB_KEY_FOREIGN, ['courseid'], 'course', ['id']);
+            $experts->add_key('userid_fk', XMLDB_KEY_FOREIGN, ['userid'], 'user', ['id']);
+            $experts->add_index('courseid_userid_uix', XMLDB_INDEX_UNIQUE, ['courseid', 'userid']);
+            $dbman->create_table($experts);
+        }
+
+        upgrade_plugin_savepoint(true, 2026122200, 'local', 'digiuni_rubricator');
+    }
+
+    return true;
+}

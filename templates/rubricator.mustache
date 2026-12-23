@@ -4,11 +4,16 @@
     Context:
     * bootjson - raw JSON boot data (criteria, sesskey, ajax URL, type, pass)
     * coursename - course full name
+    * modetitle, modenote - evaluation mode banner
     * initialscore, initialmax, initialcount, initialevaluated, initialpass
 }}
 <p class="rubricator-lead">Оцінка курсу «{{coursename}}» за рубрикатором DigiUni. Перевірте готовність до
     публікації та визначте, що варто доопрацювати.</p>
 <div class="digiuni-rubricator">
+    <div class="rubricator-mode" role="status">
+        <strong>{{modetitle}}</strong>
+        <span>{{modenote}}</span>
+    </div>
     <div class="workspace">
         <aside class="bar" id="bar" aria-label="Прогрес самоперевірки">
             <div class="score-card">

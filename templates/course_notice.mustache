@@ -1,0 +1,67 @@
+{{!
+    Course page workflow notice and actions.
+}}
+{{#showmanager}}
+<div class="container mt-2">
+    <div class="alert alert-warning" role="status">
+        <strong>{{lbl_metadataonreview}}</strong>
+        <div class="d-flex flex-wrap gap-2 mt-2">
+            <form method="post" action="{{actionurl}}">
+                <input type="hidden" name="action" value="approvemetadata">
+                <input type="hidden" name="courseid" value="{{courseid}}">
+                <input type="hidden" name="sesskey" value="{{sesskey}}">
+                <button type="submit" class="btn btn-success btn-sm">{{lbl_approve}}</button>
+            </form>
+            <a class="btn btn-outline-secondary btn-sm" href="{{cardurl}}">{{lbl_coursecard}}</a>
+        </div>
+        <form method="post" action="{{actionurl}}" class="row g-2 align-items-end mt-2">
+            <input type="hidden" name="action" value="rejectmetadata">
+            <input type="hidden" name="courseid" value="{{courseid}}">
+            <input type="hidden" name="sesskey" value="{{sesskey}}">
+            <div class="col-md-9">
+                <label class="form-label" for="course_notice_reject_reason">{{lbl_rejectreason}}</label>
+                <input type="text" class="form-control form-control-sm" name="reason" id="course_notice_reject_reason">
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-outline-danger btn-sm">{{lbl_reject}}</button>
+            </div>
+        </form>
+    </div>
+</div>
+{{/showmanager}}
+
+{{#showexpert}}
+<div class="container mt-2">
+    <div class="alert alert-info" role="status">
+        <strong>{{lbl_expertmode}}: {{expertmessage}}</strong>
+        <div class="d-flex flex-wrap gap-2 mt-2">
+            <a class="btn btn-primary btn-sm" href="{{experturl}}">{{expertlabel}}</a>
+        </div>
+    </div>
+</div>
+{{/showexpert}}
+
+{{#isauthor}}
+<div class="container mt-2">
+    <div class="alert alert-info" role="status">
+        {{#showmessage}}<strong>{{message}}</strong>{{/showmessage}}
+        {{#hasrejection}}
+        <div class="mt-1"><strong>{{rejectedstagelabel}}</strong>: {{rejectionreason}}</div>
+        {{/hasrejection}}
+        <div class="d-flex flex-wrap gap-2 mt-2">
+            {{#showmetadata}}
+            <a class="btn btn-primary btn-sm" href="{{metadataurl}}">{{lbl_fillmetadata}}</a>
+            {{/showmetadata}}
+            {{#showsubmit}}
+            <form method="post" action="{{actionurl}}">
+                <input type="hidden" name="action" value="submitexpertise">
+                <input type="hidden" name="courseid" value="{{courseid}}">
+                <input type="hidden" name="sesskey" value="{{sesskey}}">
+                <button type="submit" class="btn btn-primary btn-sm">{{lbl_submitexpertise}}</button>
+            </form>
+            {{/showsubmit}}
+            <a class="btn btn-outline-secondary btn-sm" href="{{selfassessmenturl}}">{{lbl_selfassessment}}</a>
+        </div>
+    </div>
+</div>
+{{/isauthor}}

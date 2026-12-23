@@ -33,6 +33,12 @@ class rubric_repository {
     /** @var string Table name. */
     private const TABLE = 'local_digiuni_rubricator';
 
+    /** @var string Expert evaluation mode (counted). */
+    public const MODE_EXPERT = 'expert';
+
+    /** @var string Author self-assessment mode (not counted). */
+    public const MODE_SELF = 'self';
+
     /** @var int Maximum accepted comment length. */
     private const MAX_COMMENT_LENGTH = 5000;
 
@@ -62,16 +68,15 @@ class rubric_repository {
     }
 
     /**
-     * Returns the stored snapshot for a user and course.
+     * Returns the stored snapshot for a user, course and mode.
      *
      * @param int $userid User id.
      * @param int $courseid Course id.
+     * @param string $mode Evaluation mode (expert or self).
      * @return array|null
      */
-    public static function get_snapshot(int $userid, int $courseid): ?array {
-        global $DB;
-
-        $record = $DB->get_record(self::TABLE, ['userid' => $userid, 'courseid' => $courseid]);
+    public static function get_snapshot(int $userid, int $courseid, string $mode = self::MODE_SELF): ?array {
+        $record = self::get_snapshot_record($userid, $courseid, $mode);
         if (!$record || empty($record->score)) {
             return null;
         }
@@ -83,6 +88,51 @@ class rubric_repository {
         }
 
         return is_array($snapshot) ? $snapshot : null;
+    }
+
+    /**
+     * Returns the raw snapshot record (including timemodified).
+     *
+     * @param int $userid User id.
+     * @param int $courseid Course id.
+     * @param string $mode Evaluation mode (expert or self).
+     * @return \stdClass|null
+     */
+    public static function get_snapshot_record(int $userid, int $courseid, string $mode = self::MODE_SELF): ?\stdClass {
+        global $DB;
+
+        $record = $DB->get_record(self::TABLE, ['userid' => $userid, 'courseid' => $courseid, 'mode' => $mode]);
+        return $record ?: null;
+    }
+
+    /**
+     * Returns whether a snapshot has an answer for every criterion of the given definition.
+     *
+     * @param array|null $snapshot Saved snapshot.
+     * @param array $definition Current criteria definition.
+     * @return bool
+     */
+    public static function is_complete(?array $snapshot, array $definition): bool {
+        if (!$snapshot || empty($definition['criterias']) || empty($snapshot['criterias'])) {
+            return false;
+        }
+
+        $byorder = [];
+        foreach ($snapshot['criterias'] as $criterion) {
+            if (isset($criterion['order'])) {
+                $byorder[(int) $criterion['order']] = $criterion;
+            }
+        }
+
+        foreach ($definition['criterias'] as $criterion) {
+            $order = (int) $criterion['order'];
+            $variant = $byorder[$order]['evaluation']['variant'] ?? null;
+            if ($variant === null || !array_key_exists((int) $variant, $criterion['variants'])) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /**
@@ -167,13 +217,19 @@ class rubric_repository {
     }
 
     /**
-     * Saves or updates a snapshot for a user and course.
+     * Saves or updates a snapshot for a user, course and mode.
      *
      * @param int $userid User id.
      * @param int $courseid Course id.
      * @param array $snapshot Snapshot to store.
+     * @param string $mode Evaluation mode (expert or self).
      */
-    public static function save_snapshot(int $userid, int $courseid, array $snapshot): void {
+    public static function save_snapshot(
+        int $userid,
+        int $courseid,
+        array $snapshot,
+        string $mode = self::MODE_SELF
+    ): void {
         global $DB;
 
         $json = json_encode(self::normalise_variants($snapshot), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
@@ -182,7 +238,8 @@ class rubric_repository {
         }
 
         $now = time();
-        $record = $DB->get_record(self::TABLE, ['userid' => $userid, 'courseid' => $courseid]);
+        $conditions = ['userid' => $userid, 'courseid' => $courseid, 'mode' => $mode];
+        $record = $DB->get_record(self::TABLE, $conditions);
         if ($record) {
             $record->score = $json;
             $record->timemodified = $now;
@@ -193,6 +250,7 @@ class rubric_repository {
         $record = (object) [
             'userid' => $userid,
             'courseid' => $courseid,
+            'mode' => $mode,
             'score' => $json,
             'timemodified' => $now,
         ];
@@ -201,7 +259,7 @@ class rubric_repository {
             $DB->insert_record(self::TABLE, $record);
         } catch (\dml_write_exception $e) {
             // Another tab inserted the row first; update it instead.
-            $record = $DB->get_record(self::TABLE, ['userid' => $userid, 'courseid' => $courseid]);
+            $record = $DB->get_record(self::TABLE, $conditions);
             if (!$record) {
                 throw $e;
             }

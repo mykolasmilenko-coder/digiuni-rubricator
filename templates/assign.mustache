@@ -1,0 +1,35 @@
+{{!
+    Assign experts page.
+
+    Context: courseid, coursename, status, formhtml, is_ready, sesskey, ...
+}}
+<h2>{{coursename}}</h2>
+<p><span class="badge text-bg-secondary">{{lbl_status}}: {{status}}</span></p>
+<p class="text-muted">{{help}}</p>
+
+<div class="card mb-3">
+    <div class="card-body">
+        {{{formhtml}}}
+    </div>
+</div>
+
+{{#is_ready}}
+<div class="card">
+    <div class="card-body">
+        <form method="post" action="action.php" class="row g-2 align-items-end">
+            <input type="hidden" name="action" value="rejectexpertise">
+            <input type="hidden" name="courseid" value="{{courseid}}">
+            <input type="hidden" name="sesskey" value="{{sesskey}}">
+            <div class="col-md-9">
+                <label class="form-label" for="rejectexpertise_reason">{{lbl_rejectreason}}</label>
+                <input type="text" class="form-control" name="reason" id="rejectexpertise_reason">
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-outline-danger">{{lbl_rejectexpertise}}</button>
+            </div>
+        </form>
+    </div>
+</div>
+{{/is_ready}}
+
+<p class="mt-3"><a href="{{cardurl}}">{{lbl_cancel}}</a></p>

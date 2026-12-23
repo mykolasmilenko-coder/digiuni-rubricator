@@ -46,6 +46,18 @@ require_login($course, false);
 if (isguestuser()) {
     local_digiuni_rubricator_json_error(403, 'noguest');
 }
+
+$mode = \local_digiuni_rubricator\workflow::get_evaluation_mode($courseid, (int) $USER->id);
+if ($mode === null) {
+    local_digiuni_rubricator_json_error(403, 'notevaluator');
+}
+if ($mode === \local_digiuni_rubricator\rubric_repository::MODE_EXPERT) {
+    $workflowrecord = \local_digiuni_rubricator\workflow::get_record($courseid);
+    if (!$workflowrecord || $workflowrecord->status !== \local_digiuni_rubricator\workflow::STATUS_IN_REVIEW) {
+        local_digiuni_rubricator_json_error(403, 'expertslocked');
+    }
+}
+
 require_sesskey();
 
 $raw = required_param('answers', PARAM_RAW);
@@ -78,10 +90,17 @@ foreach ($answers as $order => $answer) {
 $typeid = \local_digiuni_rubricator\course_type::get_type_id($courseid);
 $definition = \local_digiuni_rubricator\rubric_repository::load_definition($typeid);
 $snapshot = \local_digiuni_rubricator\rubric_repository::apply_answers($definition, $answers);
-\local_digiuni_rubricator\rubric_repository::save_snapshot($USER->id, $courseid, $snapshot);
+\local_digiuni_rubricator\rubric_repository::save_snapshot($USER->id, $courseid, $snapshot, $mode);
+
+$outcome = null;
+if ($mode === \local_digiuni_rubricator\rubric_repository::MODE_EXPERT) {
+    $outcome = \local_digiuni_rubricator\workflow::check_finalization($courseid);
+}
 
 header('Content-Type: application/json; charset=utf-8');
 echo json_encode([
     'ok' => true,
     'score' => $snapshot['evaluation']['score'],
+    'finalized' => $outcome !== null,
+    'outcome' => $outcome,
 ]);

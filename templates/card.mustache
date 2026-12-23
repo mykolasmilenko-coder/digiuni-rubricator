@@ -1,0 +1,159 @@
+{{!
+    Course workflow card.
+
+    Context: courseid, coursename, courseurl, status, statuscode, authorname, ...
+}}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h2 class="mb-0">{{coursename}}</h2>
+    <a class="btn btn-outline-secondary btn-sm" href="{{courseurl}}">{{lbl_coursepage}}</a>
+</div>
+
+<p><span class="badge text-bg-secondary">{{lbl_status}}: {{status}}</span></p>
+
+{{#hasrejection}}
+<div class="alert alert-danger">
+    <strong>{{rejectedstagelabel}}</strong><br>
+    {{rejectionreason}}
+</div>
+{{/hasrejection}}
+
+{{#canchangeauthor}}
+<div class="card mb-3">
+    <div class="card-body">
+        <h3 class="h5">{{lbl_author}}</h3>
+        <p class="mb-2">{{authorname}}</p>
+        {{#hasauthoroptions}}
+        <form method="post" action="action.php" class="row g-2 align-items-end">
+            <input type="hidden" name="action" value="assignauthor">
+            <input type="hidden" name="courseid" value="{{courseid}}">
+            <input type="hidden" name="sesskey" value="{{sesskey}}">
+            <div class="col-md-6">
+                <label class="form-label" for="authorid">{{lbl_selectauthor}}</label>
+                <select name="authorid" id="authorid" class="form-select" {{#authorfocus}}autofocus{{/authorfocus}}>
+                    {{#authoroptions}}
+                    <option value="{{id}}" {{#selected}}selected{{/selected}}>{{name}}</option>
+                    {{/authoroptions}}
+                </select>
+                <div class="form-text">{{lbl_selectauthor_help}}</div>
+            </div>
+            <div class="col-md-4">
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="removeediting" value="1" id="removeediting" checked>
+                    <label class="form-check-label" for="removeediting">{{lbl_removeediting}}</label>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary">{{lbl_assignauthor}}</button>
+            </div>
+        </form>
+        {{/hasauthoroptions}}
+    </div>
+</div>
+{{/canchangeauthor}}
+
+{{#is_metadata_review}}
+<div class="card mb-3">
+    <div class="card-body">
+        <h3 class="h5">{{lbl_status}}: {{status}}</h3>
+        <div class="d-flex flex-wrap gap-2 mb-3">
+            <form method="post" action="action.php">
+                <input type="hidden" name="action" value="approvemetadata">
+                <input type="hidden" name="courseid" value="{{courseid}}">
+                <input type="hidden" name="sesskey" value="{{sesskey}}">
+                <button type="submit" class="btn btn-success">{{lbl_approve}}</button>
+            </form>
+            <a class="btn btn-outline-secondary" href="{{courseurl}}">{{lbl_changepage}}</a>
+        </div>
+        <form method="post" action="action.php" class="row g-2 align-items-end">
+            <input type="hidden" name="action" value="rejectmetadata">
+            <input type="hidden" name="courseid" value="{{courseid}}">
+            <input type="hidden" name="sesskey" value="{{sesskey}}">
+            <div class="col-md-9">
+                <label class="form-label" for="rejectmetadata_reason">{{lbl_rejectreason}}</label>
+                <input type="text" class="form-control" name="reason" id="rejectmetadata_reason">
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-outline-danger">{{lbl_reject}}</button>
+            </div>
+        </form>
+    </div>
+</div>
+{{/is_metadata_review}}
+
+{{#is_ready_for_experts}}
+<div class="card mb-3">
+    <div class="card-body">
+        <h3 class="h5">{{lbl_status}}: {{status}}</h3>
+        <div class="d-flex flex-wrap gap-2 mb-3">
+            <a class="btn btn-primary" href="{{assignurl}}">{{lbl_assignexperts}}</a>
+            <a class="btn btn-outline-secondary" href="{{courseurl}}">{{lbl_changepage}}</a>
+        </div>
+        <form method="post" action="action.php" class="row g-2 align-items-end">
+            <input type="hidden" name="action" value="rejectexpertise">
+            <input type="hidden" name="courseid" value="{{courseid}}">
+            <input type="hidden" name="sesskey" value="{{sesskey}}">
+            <div class="col-md-9">
+                <label class="form-label" for="rejectexpertise_reason">{{lbl_rejectreason}}</label>
+                <input type="text" class="form-control" name="reason" id="rejectexpertise_reason">
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-outline-danger">{{lbl_expertiserejected}}</button>
+            </div>
+        </form>
+    </div>
+</div>
+{{/is_ready_for_experts}}
+
+{{#is_in_review}}
+<div class="card mb-3">
+    <div class="card-body">
+        <h3 class="h5">{{lbl_status}}: {{status}}</h3>
+        <a class="btn btn-primary" href="{{assignurl}}">{{lbl_assignexperts}}</a>
+    </div>
+</div>
+{{/is_in_review}}
+
+{{#is_reviewed}}
+<div class="card mb-3">
+    <div class="card-body">
+        <h3 class="h5">{{lbl_outcome}}: <span class="badge {{outcomeclass}}">{{outcome}}</span></h3>
+        {{#hasaverage}}<p class="mb-0">{{lbl_average}}: <strong>{{averagedisplay}}</strong> ({{lbl_pass}}: {{pass}})</p>{{/hasaverage}}
+    </div>
+</div>
+{{/is_reviewed}}
+
+{{#has_progress}}
+<div class="card mb-3">
+    <div class="card-body">
+        <h3 class="h5">{{lbl_expertprogress}} ({{ratings}})</h3>
+        <div class="table-responsive">
+            <table class="table table-striped align-middle">
+                <thead>
+                    <tr>
+                        <th scope="col">{{lbl_expert}}</th>
+                        <th scope="col">{{lbl_state}}</th>
+                        <th scope="col">{{lbl_score}}</th>
+                        <th scope="col">{{lbl_critical}}</th>
+                        <th scope="col">{{lbl_date}}</th>
+                        <th scope="col"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{#expertrows}}
+                    <tr>
+                        <td>{{fullname}}</td>
+                        <td><span class="badge {{stateclass}}">{{state}}</span></td>
+                        <td>{{score}} / {{max}}</td>
+                        <td>{{critical}}</td>
+                        <td>{{date}}</td>
+                        <td>
+                            {{#snapshoturl}}<a class="btn btn-sm btn-outline-secondary" href="{{snapshoturl}}">{{lbl_viewsnapshot}}</a>{{/snapshoturl}}
+                        </td>
+                    </tr>
+                    {{/expertrows}}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{{/has_progress}}

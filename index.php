@@ -41,9 +41,28 @@ $PAGE->set_title(get_string('pluginname', 'local_digiuni_rubricator'));
 $PAGE->set_heading(get_string('heading', 'local_digiuni_rubricator'));
 $PAGE->navbar->add(get_string('pluginname', 'local_digiuni_rubricator'));
 
+$mode = \local_digiuni_rubricator\workflow::get_evaluation_mode($course->id, (int) $USER->id);
+if ($mode === null) {
+    throw new \moodle_exception(
+        'notevaluator',
+        'local_digiuni_rubricator',
+        new moodle_url('/course/view.php', ['id' => $course->id])
+    );
+}
+$workflowrecord = \local_digiuni_rubricator\workflow::get_record($course->id);
+if ($mode === \local_digiuni_rubricator\rubric_repository::MODE_EXPERT
+        && $workflowrecord
+        && $workflowrecord->status === \local_digiuni_rubricator\workflow::STATUS_REVIEWED) {
+    redirect(new moodle_url('/local/digiuni_rubricator/snapshot.php', [
+        'courseid' => $course->id,
+        'userid' => $USER->id,
+        'mode' => $mode,
+    ]));
+}
+
 $typeid = \local_digiuni_rubricator\course_type::get_type_id($course->id);
 $definition = \local_digiuni_rubricator\rubric_repository::load_definition($typeid);
-$saved = \local_digiuni_rubricator\rubric_repository::get_snapshot($USER->id, $course->id);
+$saved = \local_digiuni_rubricator\rubric_repository::get_snapshot($USER->id, $course->id, $mode);
 $merged = \local_digiuni_rubricator\rubric_repository::normalise_variants(
     \local_digiuni_rubricator\rubric_repository::merge($definition, $saved)
 );
@@ -58,6 +77,12 @@ foreach ($merged['criterias'] as $criterion) {
     }
 }
 $initialpass = (int) $definition['pass'];
+$modetitle = $mode === \local_digiuni_rubricator\rubric_repository::MODE_EXPERT
+    ? get_string('mode_expert', 'local_digiuni_rubricator')
+    : get_string('mode_self', 'local_digiuni_rubricator');
+$modenote = $mode === \local_digiuni_rubricator\rubric_repository::MODE_EXPERT
+    ? get_string('mode_expert_note', 'local_digiuni_rubricator')
+    : get_string('selfassessmentnote', 'local_digiuni_rubricator');
 
 $boot = [
     'courseid' => (int) $course->id,
@@ -66,6 +91,7 @@ $boot = [
     'criteria' => $merged['criterias'],
     'type' => $typeid,
     'typename' => \local_digiuni_rubricator\course_type::get_type_name($typeid),
+    'mode' => $mode,
     'pass' => $initialpass,
     'version' => $definition['version'],
     'initialscore' => $initialscore,
@@ -85,6 +111,8 @@ if ($bootjson === false) {
 $templatecontext = [
     'bootjson' => $bootjson,
     'coursename' => format_string($course->fullname),
+    'modetitle' => $modetitle,
+    'modenote' => $modenote,
     'initialscore' => $initialscore,
     'initialmax' => $initialmax,
     'initialcount' => $initialcount,

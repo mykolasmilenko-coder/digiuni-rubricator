@@ -1,0 +1,65 @@
+{{!
+    Read-only evaluation snapshot.
+
+    Context:
+    * coursename, evaluator, modetitle, modenote, score, max, pass, date
+    * criterias: [{order, name, sub, threshold, variantlabel, critical, answerlines, comment, scoretext, belowthreshold}]
+    * backurl, backlabel
+    * lbl_* labels
+}}
+<p class="rubricator-lead">{{coursename}}</p>
+<div class="digiuni-rubricator">
+    <div class="rubricator-mode" role="status">
+        <strong>{{modetitle}}</strong>
+        {{#modenote}}<span>{{modenote}}</span>{{/modenote}}
+    </div>
+
+    <div class="sum-card">
+        <h2>{{coursename}}</h2>
+        <div class="meta">
+            <span class="chip">{{lbl_evaluator}}: {{evaluator}}</span>
+            <span class="chip">{{lbl_date}}: {{date}}</span>
+            <span class="chip">{{lbl_pass}}: {{pass}}</span>
+        </div>
+        <div class="big">{{score}} <small>/ {{max}}</small></div>
+    </div>
+
+    <div class="tablewrap" tabindex="0">
+        <table>
+            <thead>
+                <tr>
+                    <th scope="col">{{lbl_number}}</th>
+                    <th scope="col">{{lbl_criteria}}</th>
+                    <th scope="col">{{lbl_answer}}</th>
+                    <th scope="col">{{lbl_points}}</th>
+                    <th scope="col">{{lbl_comment}}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{#criterias}}
+                <tr class="{{#critical}}crit-row{{/critical}}">
+                    <td>{{order}}</td>
+                    <td>
+                        <strong>{{name}}</strong>
+                        {{#sub}}<div class="tn">{{sub}}</div>{{/sub}}
+                    </td>
+                    <td>
+                        <div class="otext">
+                            {{#answerlines}}<p>{{.}}</p>{{/answerlines}}
+                        </div>
+                    </td>
+                    <td>
+                        {{scoretext}}
+                        {{#critical}}<div class="tn">{{belowthreshold}}</div>{{/critical}}
+                    </td>
+                    <td>{{comment}}</td>
+                </tr>
+                {{/criterias}}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="actions">
+        <a class="btn" href="{{backurl}}">{{backlabel}}</a>
+    </div>
+</div>

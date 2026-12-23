@@ -80,6 +80,24 @@
     line-height: 1.5;
     color: #595959;
 }
+.digiuni-rubricator .rubricator-mode {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .35rem .75rem;
+    align-items: baseline;
+    margin: 0 0 1rem;
+    padding: .75rem 1rem;
+    border-left: 4px solid #2457c5;
+    background: #eef3fb;
+    font-size: 14px;
+    line-height: 1.5;
+}
+.digiuni-rubricator .rubricator-mode strong {
+    font-weight: 600;
+}
+.digiuni-rubricator .rubricator-mode span {
+    color: #595959;
+}
 
 .digiuni-rubricator .workspace {
     display: grid;
