@@ -69,10 +69,9 @@ function xmldb_local_digiuni_rubricator_upgrade($oldversion) {
             $workflow->add_field('timecreated', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, null);
             $workflow->add_field('timemodified', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, null);
             $workflow->add_key('primary', XMLDB_KEY_PRIMARY, ['id']);
-            $workflow->add_key('courseid_fk', XMLDB_KEY_FOREIGN, ['courseid'], 'course', ['id']);
+            $workflow->add_key('courseid_fk', XMLDB_KEY_FOREIGN_UNIQUE, ['courseid'], 'course', ['id']);
             $workflow->add_key('authorid_fk', XMLDB_KEY_FOREIGN, ['authorid'], 'user', ['id']);
             $workflow->add_key('reviewedby_fk', XMLDB_KEY_FOREIGN, ['reviewedby'], 'user', ['id']);
-            $workflow->add_index('courseid_uix', XMLDB_INDEX_UNIQUE, ['courseid']);
             $workflow->add_index('status_ix', XMLDB_INDEX_NOTUNIQUE, ['status']);
             $dbman->create_table($workflow);
         }
@@ -93,6 +92,28 @@ function xmldb_local_digiuni_rubricator_upgrade($oldversion) {
         }
 
         upgrade_plugin_savepoint(true, 2026122200, 'local', 'digiuni_rubricator');
+    }
+
+    if ($oldversion < 2026122900) {
+        // Keep authors from changing course visibility; only workflow finalization opens the course.
+        $editingroleid = $DB->get_field('role', 'id', ['shortname' => 'editingteacher']);
+        if ($editingroleid) {
+            $records = $DB->get_records_select(
+                'local_digiuni_rubr_course',
+                'authorid IS NOT NULL',
+                null,
+                '',
+                'id, courseid'
+            );
+            foreach ($records as $record) {
+                if (!$DB->record_exists('course', ['id' => $record->courseid])) {
+                    continue;
+                }
+                $context = \context_course::instance($record->courseid);
+                role_change_permission((int) $editingroleid, $context, 'moodle/course:visibility', CAP_PROHIBIT);
+            }
+        }
+        upgrade_plugin_savepoint(true, 2026122900, 'local', 'digiuni_rubricator');
     }
 
     return true;

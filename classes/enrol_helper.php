@@ -164,6 +164,9 @@ class enrol_helper {
         if (!user_has_role_assignment($userid, $editingroleid, $context->id)) {
             role_assign($editingroleid, $userid, $context->id);
         }
+
+        // Authors may edit course content, but only workflow finalization may change course visibility.
+        role_change_permission($editingroleid, $context, 'moodle/course:visibility', CAP_PROHIBIT);
     }
 
     /**

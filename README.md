@@ -38,9 +38,11 @@ Statuses (`local_digiuni_rubr_course.status`):
 Metadata fields are course custom fields added by `local_digiuni_coursemeta`. The plugin itself only
 manages author, statuses, access, expert assignment and evaluation. The author fills metadata in
 `metadata.php`; the manager reviews it on the course page or in the course card. Approving metadata
-grants the author `editingteacher`; the course stays hidden until finalization. Metadata fields should
-not be locked: locked custom fields are editable only by users with
-`moodle/course:changelockedcustomfields`.
+grants the author `editingteacher`; the course stays hidden until finalization. The author can edit
+course content, but `moodle/course:visibility` is prohibited for `editingteacher` in that course context,
+so the author cannot change Course visibility; only finalization opens or rejects the course (managers
+and site admins keep their own visibility permissions). Metadata fields should not be locked: locked
+custom fields are editable only by users with `moodle/course:changelockedcustomfields`.
 
 Experts are selected from users with the `teacher` role (Moodle's «Non-editing teacher»), up to two per
 course. Users with only `editingteacher` are not eligible. On assignment they are automatically enrolled
@@ -137,3 +139,6 @@ reviewer references and expert assignments. Course and user deletion hooks also 
 
 Version `2026122200` adds the workflow/expert tables, the snapshot `mode` column and replaces the unique
 snapshot index with `(userid, courseid, mode)`. Existing snapshots are migrated as `mode = self`.
+
+Version `2026122900` (`0.2.1`) applies the `moodle/course:visibility` prohibition for `editingteacher`
+to existing workflow courses.
