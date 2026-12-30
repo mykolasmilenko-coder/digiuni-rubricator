@@ -460,7 +460,7 @@ class workflow {
                 ];
             case self::STATUS_READY_FOR_EXPERTS:
                 return [
-                    'label' => get_string('assignexperts', 'local_digiuni_rubricator'),
+                    'label' => get_string('generateexperts', 'local_digiuni_rubricator'),
                     'url' => new \moodle_url('/local/digiuni_rubricator/assign.php', ['id' => $courseid]),
                 ];
             default:
@@ -522,9 +522,23 @@ class workflow {
     public static function delete_course_data(int $courseid): void {
         global $DB;
 
+        $generateduserids = $DB->get_fieldset_select(
+            expert_account_manager::TABLE_ACCOUNT,
+            'userid',
+            'courseid = :courseid',
+            ['courseid' => $courseid]
+        );
         $DB->delete_records('local_digiuni_rubricator', ['courseid' => $courseid]);
         $DB->delete_records(self::TABLE_EXPERT, ['courseid' => $courseid]);
+        $DB->delete_records(expert_account_manager::TABLE_ACCOUNT, ['courseid' => $courseid]);
         $DB->delete_records(self::TABLE_COURSE, ['courseid' => $courseid]);
+
+        foreach ($generateduserids as $userid) {
+            $user = $DB->get_record('user', ['id' => (int) $userid]);
+            if ($user && !$user->deleted) {
+                delete_user($user);
+            }
+        }
     }
 
     /**
@@ -537,6 +551,7 @@ class workflow {
 
         $DB->delete_records('local_digiuni_rubricator', ['userid' => $userid]);
         $DB->delete_records(self::TABLE_EXPERT, ['userid' => $userid]);
+        $DB->delete_records(expert_account_manager::TABLE_ACCOUNT, ['userid' => $userid]);
         $DB->execute('UPDATE {' . self::TABLE_COURSE . '} SET authorid = NULL WHERE authorid = ?', [$userid]);
         $DB->execute('UPDATE {' . self::TABLE_COURSE . '} SET reviewedby = NULL WHERE reviewedby = ?', [$userid]);
     }

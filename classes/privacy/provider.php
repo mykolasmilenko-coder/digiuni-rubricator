@@ -49,6 +49,9 @@ class provider implements
     /** @var string Expert assignment table. */
     private const TABLE_EXPERT = 'local_digiuni_rubr_expert';
 
+    /** @var string Generated expert account table. */
+    private const TABLE_ACCOUNT = 'local_digiuni_rubr_account';
+
     /**
      * Describes the stored personal data.
      *
@@ -88,6 +91,19 @@ class provider implements
             'privacy:metadata:local_digiuni_rubr_expert'
         );
 
+        $collection->add_database_table(
+            self::TABLE_ACCOUNT,
+            [
+                'userid' => 'privacy:metadata:local_digiuni_rubr_account:userid',
+                'courseid' => 'privacy:metadata:local_digiuni_rubr_account:courseid',
+                'slot' => 'privacy:metadata:local_digiuni_rubr_account:slot',
+                'timecreated' => 'privacy:metadata:local_digiuni_rubr_account:timecreated',
+                'timesuspended' => 'privacy:metadata:local_digiuni_rubr_account:timesuspended',
+                'timemodified' => 'privacy:metadata:local_digiuni_rubr_account:timemodified',
+            ],
+            'privacy:metadata:local_digiuni_rubr_account'
+        );
+
         return $collection;
     }
 
@@ -110,12 +126,17 @@ class provider implements
                 UNION
                 SELECT DISTINCT courseid
                   FROM {" . self::TABLE_EXPERT . "}
-                 WHERE userid = :expertuserid";
+                 WHERE userid = :expertuserid
+                UNION
+                SELECT DISTINCT courseid
+                  FROM {" . self::TABLE_ACCOUNT . "}
+                 WHERE userid = :accountuserid";
         $courseids = $DB->get_fieldset_sql($sql, [
             'scoreuserid' => $userid,
             'authorid' => $userid,
             'reviewedby' => $userid,
             'expertuserid' => $userid,
+            'accountuserid' => $userid,
         ]);
 
         $contextlist = new contextlist();
@@ -162,6 +183,11 @@ class provider implements
         $userlist->add_from_sql(
             'userid',
             'SELECT userid FROM {' . self::TABLE_EXPERT . '} WHERE courseid = :courseid',
+            $params
+        );
+        $userlist->add_from_sql(
+            'userid',
+            'SELECT userid FROM {' . self::TABLE_ACCOUNT . '} WHERE courseid = :courseid',
             $params
         );
     }
@@ -218,6 +244,19 @@ class provider implements
                     ]
                 );
             }
+
+            $accounts = $DB->get_records(self::TABLE_ACCOUNT, ['userid' => $userid, 'courseid' => $courseid]);
+            foreach ($accounts as $account) {
+                writer::with_context($context)->export_data(
+                    [get_string('privacy:path:expertaccounts', 'local_digiuni_rubricator')],
+                    (object) [
+                        'slot' => $account->slot,
+                        'timecreated' => $account->timecreated,
+                        'timesuspended' => $account->timesuspended,
+                        'timemodified' => $account->timemodified,
+                    ]
+                );
+            }
         }
     }
 
@@ -233,6 +272,7 @@ class provider implements
             $courseid = $context->instanceid;
             $DB->delete_records(self::TABLE_SCORE, ['courseid' => $courseid]);
             $DB->delete_records(self::TABLE_EXPERT, ['courseid' => $courseid]);
+            $DB->delete_records(self::TABLE_ACCOUNT, ['courseid' => $courseid]);
             $DB->delete_records(self::TABLE_COURSE, ['courseid' => $courseid]);
         }
     }
@@ -253,6 +293,7 @@ class provider implements
             $courseid = $context->instanceid;
             $DB->delete_records(self::TABLE_SCORE, ['userid' => $userid, 'courseid' => $courseid]);
             $DB->delete_records(self::TABLE_EXPERT, ['userid' => $userid, 'courseid' => $courseid]);
+            $DB->delete_records(self::TABLE_ACCOUNT, ['userid' => $userid, 'courseid' => $courseid]);
             $DB->execute(
                 'UPDATE {' . self::TABLE_COURSE . '} SET authorid = NULL WHERE courseid = ? AND authorid = ?',
                 [$courseid, $userid]
@@ -287,6 +328,7 @@ class provider implements
 
         $DB->delete_records_select(self::TABLE_SCORE, "courseid = :courseid AND userid $insql", $params);
         $DB->delete_records_select(self::TABLE_EXPERT, "courseid = :courseid AND userid $insql", $params);
+        $DB->delete_records_select(self::TABLE_ACCOUNT, "courseid = :courseid AND userid $insql", $params);
         $DB->execute(
             'UPDATE {' . self::TABLE_COURSE . "} SET authorid = NULL WHERE courseid = :courseid AND authorid $insql",
             $params

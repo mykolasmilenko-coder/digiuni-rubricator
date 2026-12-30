@@ -25,6 +25,19 @@
 defined('MOODLE_INTERNAL') || die();
 
 if ($hassiteconfig) {
+    $settings = new admin_settingpage(
+        'local_digiuni_rubricator',
+        get_string('pluginname', 'local_digiuni_rubricator')
+    );
+    $settings->add(new admin_setting_configtext(
+        'local_digiuni_rubricator/expertaccountlifetime',
+        get_string('expertaccountlifetime', 'local_digiuni_rubricator'),
+        get_string('expertaccountlifetime_desc', 'local_digiuni_rubricator'),
+        7,
+        PARAM_INT
+    ));
+    $ADMIN->add('localplugins', $settings);
+
     $ADMIN->add('localplugins', new admin_externalpage(
         'local_digiuni_rubricator_manage',
         get_string('managecourses', 'local_digiuni_rubricator'),

@@ -7,7 +7,8 @@ Course self-assessment rubric and course review workflow for Moodle 5.1.
 - `/local/digiuni_rubricator/manage.php` — course management table (managers/admins).
 - `/local/digiuni_rubricator/card.php?id=<courseid>` — course card: author, status, experts, progress,
   approve/reject metadata, reject expert review.
-- `/local/digiuni_rubricator/assign.php?id=<courseid>` — assign up to two experts.
+- `/local/digiuni_rubricator/assign.php?id=<courseid>` — generate and manage anonymous expert accounts
+  (credentials, password reset, recreation).
 - `/local/digiuni_rubricator/metadata.php?id=<courseid>` — author's metadata form (course custom fields).
 - `/local/digiuni_rubricator/my.php` — expert's assigned courses.
 - `/local/digiuni_rubricator/snapshot.php?courseid=&userid=&mode=` — read-only evaluation snapshot.
@@ -44,10 +45,19 @@ so the author cannot change Course visibility; only finalization opens or reject
 and site admins keep their own visibility permissions). Metadata fields should not be locked: locked
 custom fields are editable only by users with `moodle/course:changelockedcustomfields`.
 
-Experts are selected from users with the `teacher` role (Moodle's «Non-editing teacher»), up to two per
-course. Users with only `editingteacher` are not eligible. On assignment they are automatically enrolled
-in the course as `teacher` (manual enrolment). Replacing or removing an expert
-deletes their current expert snapshot. The course author cannot be assigned as an expert.
+Expert assignment is fully anonymized: manual selection of real `teacher` users is not available. The
+Manual accounts authentication plugin (`auth/manual`) must be enabled. When the manager clicks
+**Generate experts**, the plugin creates two manual-auth accounts
+(`firstname = Expert`, `lastname = 6 random digits`, `username = expert<digits>`), with synthetic email
+`<username>@example.com`, `emailstop = 1` and `maildisplay = 0`, enrols them as non-editing teachers and
+assigns them as experts. Login and 12-character
+passwords are shown only once in the manager session; passwords are stored only as Moodle hashes.
+The manager can reset a password (keeping progress) or recreate an expert (deleting the old generated
+user, assignment and expert snapshot). After the configured lifetime (`expertaccountlifetime` setting,
+default 7 days) from account creation, the scheduled task suspends the generated accounts; completed
+evaluations remain valid. Accounts cannot be reset or recreated after the course is finalized.
+The lifetime is configured in Site administration → Plugins → Local plugins → DigiUni rubricator;
+the scheduled task `suspend_expert_accounts` requires working Moodle cron.
 
 Finalization happens only when exactly two experts are assigned and both complete all current criteria.
 The average of their scores is compared with `pass` from the course type JSON: if average ≥ `pass`, the
@@ -79,6 +89,8 @@ not change core role capabilities automatically.
 - `local_digiuni_rubr_course` — workflow: `courseid` (unique), `authorid`, `status`, `rejectedstage`,
   `rejectionreason`, `reviewedby`, `timereviewed`, `outcome`, `timefinalized`, timestamps.
 - `local_digiuni_rubr_expert` — assigned experts: `courseid`, `userid`; unique `(courseid, userid)`.
+- `local_digiuni_rubr_account` — generated anonymous expert accounts: `courseid`, `userid`, `slot` (1/2),
+  `timecreated`, `timemodified`, `timesuspended`; unique `(courseid, slot)` and `userid`.
 
 The client sends only `order => {variant, comment}`; the server rebuilds the snapshot, validates variants
 and recomputes `evaluation.score`.
@@ -132,8 +144,9 @@ The labels used on the page come from `course_type::get_type_name()`:
 
 ## Privacy
 
-`classes/privacy/provider.php` covers all three tables: snapshots (including `mode`), workflow author /
-reviewer references and expert assignments. Course and user deletion hooks also clean up workflow data.
+`classes/privacy/provider.php` covers all four tables: snapshots (including `mode`), workflow author /
+reviewer references, expert assignments and generated expert accounts. Course and user deletion hooks
+also clean up workflow data and generated accounts.
 
 ## Upgrade
 
@@ -142,3 +155,13 @@ snapshot index with `(userid, courseid, mode)`. Existing snapshots are migrated 
 
 Version `2026122900` (`0.2.1`) applies the `moodle/course:visibility` prohibition for `editingteacher`
 to existing workflow courses.
+
+Version `2026123000` (`0.3.0`) adds `local_digiuni_rubr_account` and removes legacy manual expert
+assignments and expert snapshots for courses at the expert stage. Courses that already passed
+`ready_for_experts` (`in_review`, `reviewed`, or `revision` at the expertise stage) are reset to
+`ready_for_experts` and hidden again. Published courses without a workflow record and real Moodle users
+are not touched.
+
+Version `2026123001` (`0.3.1`) sets the synthetic email `<username>@example.com` for generated expert
+accounts that were created with an empty email, because Moodle requires a non-empty email to consider
+the profile complete.

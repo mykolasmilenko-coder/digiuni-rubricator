@@ -38,7 +38,17 @@ require_sesskey();
 
 $cardurl = new moodle_url('/local/digiuni_rubricator/card.php', ['id' => $course->id]);
 $courseurl = new moodle_url('/course/view.php', ['id' => $course->id]);
-$manageractions = ['assignauthor', 'approvemetadata', 'rejectmetadata', 'rejectexpertise'];
+$assignurl = new moodle_url('/local/digiuni_rubricator/assign.php', ['id' => $course->id]);
+$assignshownurl = new moodle_url('/local/digiuni_rubricator/assign.php', ['id' => $course->id, 'shown' => 1]);
+$manageractions = [
+    'assignauthor',
+    'approvemetadata',
+    'rejectmetadata',
+    'rejectexpertise',
+    'generateexperts',
+    'resetpassword',
+    'recreateexpert',
+];
 $ismanageraction = in_array($action, $manageractions, true);
 
 if ($ismanageraction) {
@@ -76,10 +86,43 @@ try {
             redirect($cardurl, get_string('expertiserejected', 'local_digiuni_rubricator'), null,
                 \core\output\notification::NOTIFY_SUCCESS);
 
+        case 'generateexperts':
+            $credentials = \local_digiuni_rubricator\expert_account_manager::generate_experts(
+                $course->id,
+                (int) $USER->id
+            );
+            \local_digiuni_rubricator\expert_account_manager::store_credentials($course->id, $credentials);
+            redirect($assignshownurl);
+
+        case 'resetpassword':
+            $slot = required_param('slot', PARAM_INT);
+            $credential = \local_digiuni_rubricator\expert_account_manager::reset_password(
+                $course->id,
+                $slot,
+                (int) $USER->id
+            );
+            \local_digiuni_rubricator\expert_account_manager::store_credentials($course->id, [$credential]);
+            redirect($assignshownurl);
+
+        case 'recreateexpert':
+            $slot = required_param('slot', PARAM_INT);
+            $credential = \local_digiuni_rubricator\expert_account_manager::recreate_expert(
+                $course->id,
+                $slot,
+                (int) $USER->id
+            );
+            \local_digiuni_rubricator\expert_account_manager::store_credentials($course->id, [$credential]);
+            redirect($assignshownurl);
+
         default:
             throw new \moodle_exception('invalidaction', 'local_digiuni_rubricator');
     }
 } catch (\moodle_exception $e) {
-    $target = $action === 'submitexpertise' ? $courseurl : $cardurl;
+    $target = $cardurl;
+    if ($action === 'submitexpertise') {
+        $target = $courseurl;
+    } else if (in_array($action, ['generateexperts', 'resetpassword', 'recreateexpert'], true)) {
+        $target = $assignurl;
+    }
     redirect($target, $e->getMessage(), null, \core\output\notification::NOTIFY_ERROR);
 }

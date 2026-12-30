@@ -31,7 +31,7 @@ defined('MOODLE_INTERNAL') || die();
  * @return bool
  */
 function xmldb_local_digiuni_rubricator_upgrade($oldversion) {
-    global $DB;
+    global $DB, $CFG;
 
     $dbman = $DB->get_manager();
 
@@ -114,6 +114,90 @@ function xmldb_local_digiuni_rubricator_upgrade($oldversion) {
             }
         }
         upgrade_plugin_savepoint(true, 2026122900, 'local', 'digiuni_rubricator');
+    }
+
+    if ($oldversion < 2026123000) {
+        // Generated anonymous expert accounts.
+        $accounts = new xmldb_table('local_digiuni_rubr_account');
+        if (!$dbman->table_exists($accounts)) {
+            $accounts->add_field('id', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, XMLDB_SEQUENCE, null);
+            $accounts->add_field('courseid', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, null);
+            $accounts->add_field('userid', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, null);
+            $accounts->add_field('slot', XMLDB_TYPE_INTEGER, '2', null, XMLDB_NOTNULL, null, null);
+            $accounts->add_field('timecreated', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, null);
+            $accounts->add_field('timemodified', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, null);
+            $accounts->add_field('timesuspended', XMLDB_TYPE_INTEGER, '10', null, null, null, null);
+            $accounts->add_key('primary', XMLDB_KEY_PRIMARY, ['id']);
+            $accounts->add_key('courseid_fk', XMLDB_KEY_FOREIGN, ['courseid'], 'course', ['id']);
+            $accounts->add_key('userid_fk', XMLDB_KEY_FOREIGN_UNIQUE, ['userid'], 'user', ['id']);
+            $accounts->add_index('courseid_slot_uix', XMLDB_INDEX_UNIQUE, ['courseid', 'slot']);
+            $dbman->create_table($accounts);
+        }
+
+        // Legacy manual expert assignments are removed together with expert snapshots.
+        // Only workflow courses that already passed the expert stage are reset; published courses
+        // without a workflow record are never touched, and real Moodle users are not deleted.
+        $records = $DB->get_records_select(
+            'local_digiuni_rubr_course',
+            'status = :inreview OR status = :reviewed OR (status = :revision AND rejectedstage = :expertise)',
+            [
+                'inreview' => 'in_review',
+                'reviewed' => 'reviewed',
+                'revision' => 'revision',
+                'expertise' => 'expertise',
+            ],
+            '',
+            'id, courseid, status'
+        );
+        $courseids = [];
+        foreach ($records as $record) {
+            $courseids[] = (int) $record->courseid;
+        }
+
+        if ($courseids) {
+            [$insql, $params] = $DB->get_in_or_equal($courseids, SQL_PARAMS_NAMED, 'crs');
+            $DB->delete_records_select('local_digiuni_rubr_expert', "courseid $insql", $params);
+            $params['mode'] = 'expert';
+            $DB->delete_records_select('local_digiuni_rubricator', "courseid $insql AND mode = :mode", $params);
+        }
+
+        $now = time();
+        require_once($CFG->dirroot . '/course/lib.php');
+        foreach ($records as $record) {
+            if ($DB->get_field('course', 'visible', ['id' => $record->courseid])) {
+                course_change_visibility((int) $record->courseid, false);
+            }
+            $DB->update_record('local_digiuni_rubr_course', (object) [
+                'id' => $record->id,
+                'status' => 'ready_for_experts',
+                'rejectedstage' => null,
+                'rejectionreason' => null,
+                'outcome' => null,
+                'timefinalized' => null,
+                'timemodified' => $now,
+            ]);
+        }
+
+        upgrade_plugin_savepoint(true, 2026123000, 'local', 'digiuni_rubricator');
+    }
+
+    if ($oldversion < 2026123001) {
+        // Moodle requires a non-empty email to consider a profile fully set up.
+        $records = $DB->get_records_sql(
+            "SELECT a.id, a.userid, u.username
+               FROM {local_digiuni_rubr_account} a
+               JOIN {user} u ON u.id = a.userid
+              WHERE u.email = '' OR u.email IS NULL"
+        );
+        $now = time();
+        foreach ($records as $record) {
+            $email = strtolower((string) $record->username) . '@example.com';
+            $DB->set_field('user', 'email', $email, ['id' => $record->userid]);
+            $DB->set_field('user', 'emailstop', 1, ['id' => $record->userid]);
+            $DB->set_field('user', 'maildisplay', 0, ['id' => $record->userid]);
+            $DB->set_field('user', 'timemodified', $now, ['id' => $record->userid]);
+        }
+        upgrade_plugin_savepoint(true, 2026123001, 'local', 'digiuni_rubricator');
     }
 
     return true;

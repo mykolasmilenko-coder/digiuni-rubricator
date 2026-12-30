@@ -144,16 +144,6 @@ class expert_manager {
     }
 
     /**
-     * Returns users with the teacher role (non-editing teacher) who can be selected as experts.
-     *
-     * @param int $excludeid Optional user id to exclude (e.g. author).
-     * @return \stdClass[]
-     */
-    public static function get_teacher_candidates(int $excludeid = 0): array {
-        return self::get_role_candidates('teacher', $excludeid);
-    }
-
-    /**
      * Returns users with the coursecreator role who can be selected as authors.
      *
      * @param int $excludeid Optional user id to exclude.

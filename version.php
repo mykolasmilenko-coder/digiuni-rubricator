@@ -25,7 +25,7 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'local_digiuni_rubricator';
-$plugin->version = 2026122900;
+$plugin->version = 2026123001;
 $plugin->requires = 2025100600; // Moodle 5.1.
 $plugin->maturity = MATURITY_ALPHA;
-$plugin->release = '0.2.1';
+$plugin->release = '0.3.1';
