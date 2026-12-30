@@ -54,7 +54,7 @@ assigns them as experts. Login and 12-character
 passwords are shown only once in the manager session; passwords are stored only as Moodle hashes.
 The manager can reset a password (keeping progress) or recreate an expert (deleting the old generated
 user, assignment and expert snapshot). After the configured lifetime (`expertaccountlifetime` setting,
-default 7 days) from account creation, the scheduled task suspends the generated accounts; completed
+default 30 days) from account creation, the scheduled task suspends the generated accounts; completed
 evaluations remain valid. Accounts cannot be reset or recreated after the course is finalized.
 The lifetime is configured in Site administration → Plugins → Local plugins → DigiUni rubricator;
 the scheduled task `suspend_expert_accounts` requires working Moodle cron.
@@ -165,3 +165,6 @@ are not touched.
 Version `2026123001` (`0.3.1`) sets the synthetic email `<username>@example.com` for generated expert
 accounts that were created with an empty email, because Moodle requires a non-empty email to consider
 the profile complete.
+
+Version `2026123002` (`0.3.2`) migrates the old saved default `expertaccountlifetime = 7` to `30` days.
+Custom non-7 values are left unchanged.

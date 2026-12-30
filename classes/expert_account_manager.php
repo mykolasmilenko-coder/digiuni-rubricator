@@ -34,7 +34,7 @@ class expert_account_manager {
     public const TABLE_ACCOUNT = 'local_digiuni_rubr_account';
 
     /** @var int Default account lifetime in days. */
-    public const DEFAULT_LIFETIME_DAYS = 7;
+    public const DEFAULT_LIFETIME_DAYS = 30;
 
     /** @var string Session key storing one-time generated credentials. */
     private const SESSION_KEY = 'local_digiuni_rubricator_credentials';

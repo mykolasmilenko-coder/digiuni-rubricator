@@ -200,5 +200,13 @@ function xmldb_local_digiuni_rubricator_upgrade($oldversion) {
         upgrade_plugin_savepoint(true, 2026123001, 'local', 'digiuni_rubricator');
     }
 
+    if ($oldversion < 2026123002) {
+        // Migrate the old default lifetime (7 days) to the new default (30 days).
+        if ((int) get_config('local_digiuni_rubricator', 'expertaccountlifetime') === 7) {
+            set_config('expertaccountlifetime', 30, 'local_digiuni_rubricator');
+        }
+        upgrade_plugin_savepoint(true, 2026123002, 'local', 'digiuni_rubricator');
+    }
+
     return true;
 }

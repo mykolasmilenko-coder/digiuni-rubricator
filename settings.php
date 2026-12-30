@@ -33,7 +33,7 @@ if ($hassiteconfig) {
         'local_digiuni_rubricator/expertaccountlifetime',
         get_string('expertaccountlifetime', 'local_digiuni_rubricator'),
         get_string('expertaccountlifetime_desc', 'local_digiuni_rubricator'),
-        7,
+        30,
         PARAM_INT
     ));
     $ADMIN->add('localplugins', $settings);
